@@ -1,0 +1,1802 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>MindMirror — AI Emotion & Wellness Analyzer</title>
+<meta name="description" content="MindMirror uses advanced keyword analysis to decode your emotions, track your mood history, and give personalized wellness advice."/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,800;1,700&family=Outfit:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<script src="https://unpkg.com/lucide@latest" defer></script>
+<style>
+/* ═══════════════════════════════════════════════════
+   MINDMIRROR — DESIGN SYSTEM
+   Theme: Cosmic Therapeutic — deep indigo + warm amber/coral
+   Fonts: Playfair Display (display) + Outfit (body)
+═══════════════════════════════════════════════════ */
+:root {
+  --ink:      #08080f;
+  --deep:     #0e0d1c;
+  --mid:      #16152c;
+  --surface:  #1e1c38;
+  --lift:     #262449;
+
+  --amber:    #f59e0b;
+  --coral:    #fb7185;
+  --violet:   #818cf8;
+  --teal:     #2dd4bf;
+  --rose:     #f43f5e;
+  --sky:      #38bdf8;
+  --green:    #4ade80;
+  --orange:   #fb923c;
+
+  --text:     #f0eeff;
+  --muted:    #9693c0;
+  --faint:    rgba(240,238,255,0.06);
+  --border:   rgba(240,238,255,0.08);
+  --border2:  rgba(240,238,255,0.14);
+
+  --grad-warm: linear-gradient(135deg,#f59e0b,#fb7185);
+  --grad-cool: linear-gradient(135deg,#818cf8,#2dd4bf);
+  --grad-text: linear-gradient(135deg,#f59e0b 0%,#fb7185 60%,#818cf8 100%);
+
+  --r-sm: 10px; --r-md: 18px; --r-lg: 26px; --r-xl: 36px;
+  --ease: cubic-bezier(.4,0,.2,1);
+  --t:    all .3s var(--ease);
+  --nav-h: 68px;
+  --max:  1180px;
+}
+
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;-webkit-font-smoothing:antialiased}
+body{
+  font-family:'Outfit',sans-serif;
+  background:var(--ink);
+  color:var(--text);
+  line-height:1.7;
+  overflow-x:hidden;
+}
+
+/* ── Background ── */
+body::before{
+  content:'';
+  position:fixed;inset:0;z-index:-1;
+  background:
+    radial-gradient(ellipse 80% 60% at 15% 10%, rgba(129,140,248,.12) 0%, transparent 60%),
+    radial-gradient(ellipse 60% 50% at 85% 85%, rgba(245,158,11,.09) 0%, transparent 60%),
+    radial-gradient(ellipse 50% 40% at 50% 50%, rgba(45,212,191,.05) 0%, transparent 60%),
+    var(--ink);
+}
+
+/* ── Typography ── */
+h1,h2,h3,h4{font-family:'Playfair Display',serif;line-height:1.15;color:var(--text);}
+.grad-text{background:var(--grad-text);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.warm-text{background:var(--grad-warm);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.cool-text{background:var(--grad-cool);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+
+/* ── Layout ── */
+.container{max-width:var(--max);margin:0 auto;padding:0 24px;}
+.section{padding:100px 0;position:relative;}
+.section-header{text-align:center;margin-bottom:64px;}
+.section-header h2{font-size:clamp(2rem,4vw,2.8rem);margin-bottom:12px;}
+.section-header p{color:var(--muted);font-size:1rem;max-width:520px;margin:0 auto;}
+.tag{
+  display:inline-block;
+  font-size:.7rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase;
+  padding:5px 14px;border-radius:100px;margin-bottom:16px;
+  background:rgba(245,158,11,.1);border:1px solid rgba(245,158,11,.25);
+  color:var(--amber);
+}
+
+/* ── Buttons ── */
+.btn{
+  display:inline-flex;align-items:center;gap:8px;
+  font-family:'Outfit',sans-serif;font-weight:600;font-size:.92rem;
+  padding:13px 28px;border-radius:100px;
+  border:none;cursor:pointer;transition:var(--t);
+  text-decoration:none;white-space:nowrap;
+}
+.btn-warm{background:var(--grad-warm);color:#1a0a00;box-shadow:0 4px 20px rgba(245,158,11,.3);}
+.btn-warm:hover{transform:translateY(-2px);box-shadow:0 8px 28px rgba(245,158,11,.45);}
+.btn-outline{background:var(--faint);border:1px solid var(--border2);color:var(--text);}
+.btn-outline:hover{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.2);transform:translateY(-2px);}
+.btn-sm{padding:9px 20px;font-size:.82rem;}
+.btn-full{width:100%;justify-content:center;}
+
+/* ── Glass Card ── */
+.glass{
+  background:rgba(30,28,56,.6);
+  backdrop-filter:blur(20px);
+  border:1px solid var(--border);
+  border-radius:var(--r-lg);
+}
+.glass:hover{border-color:var(--border2);}
+
+/* ═══════════════════════ NAVBAR ═══════════════════════ */
+.navbar{
+  position:fixed;top:0;left:0;right:0;z-index:1000;
+  height:var(--nav-h);
+  transition:var(--t);
+}
+.navbar.scrolled{
+  background:rgba(8,8,15,.88);
+  backdrop-filter:blur(24px);
+  border-bottom:1px solid var(--border);
+  box-shadow:0 4px 24px rgba(0,0,0,.4);
+}
+.nav-inner{
+  height:100%;max-width:var(--max);margin:0 auto;padding:0 24px;
+  display:flex;align-items:center;gap:24px;
+}
+.nav-logo{
+  font-family:'Playfair Display',serif;font-size:1.3rem;font-weight:800;
+  display:flex;align-items:center;gap:8px;text-decoration:none;color:var(--text);
+  flex-shrink:0;
+}
+.logo-dot{width:10px;height:10px;border-radius:50%;background:var(--grad-warm);animation:breathe 3s ease-in-out infinite;}
+@keyframes breathe{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.4);opacity:.6}}
+.nav-links{display:flex;align-items:center;gap:4px;margin-left:auto;list-style:none;}
+.nav-links a{
+  font-size:.88rem;font-weight:500;color:var(--muted);
+  padding:7px 14px;border-radius:var(--r-sm);
+  text-decoration:none;transition:var(--t);
+}
+.nav-links a:hover,.nav-links a.active{color:var(--text);background:var(--faint);}
+.hamburger{display:none;flex-direction:column;gap:5px;padding:8px;cursor:pointer;background:none;border:none;margin-left:auto;}
+.hamburger span{display:block;width:22px;height:2px;background:var(--text);border-radius:2px;transition:var(--t);}
+.hamburger.open span:nth-child(1){transform:translateY(7px) rotate(45deg);}
+.hamburger.open span:nth-child(2){opacity:0;}
+.hamburger.open span:nth-child(3){transform:translateY(-7px) rotate(-45deg);}
+
+/* ═══════════════════════ HERO ═══════════════════════ */
+.hero{
+  min-height:100vh;
+  display:flex;align-items:center;
+  padding-top:var(--nav-h);
+  position:relative;overflow:hidden;
+}
+.hero-orb{
+  position:absolute;border-radius:50%;filter:blur(80px);pointer-events:none;
+  animation:orbDrift 10s ease-in-out infinite;
+}
+.hero-orb-1{width:500px;height:500px;background:radial-gradient(circle,rgba(245,158,11,.14),transparent 70%);top:-10%;left:-8%;}
+.hero-orb-2{width:600px;height:600px;background:radial-gradient(circle,rgba(129,140,248,.1),transparent 70%);bottom:0;right:-10%;animation-delay:4s;}
+@keyframes orbDrift{0%,100%{transform:translateY(0)}50%{transform:translateY(-28px)}}
+
+.hero-grid{
+  display:grid;grid-template-columns:1.1fr 1fr;gap:64px;align-items:center;
+  position:relative;z-index:1;
+}
+.hero-badge{
+  display:inline-flex;align-items:center;gap:8px;
+  font-size:.76rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;
+  padding:7px 16px;border-radius:100px;margin-bottom:24px;
+  background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.22);color:var(--amber);
+  animation:fadeUp .7s var(--ease) both;
+}
+.hero-title{
+  font-size:clamp(2.8rem,5.5vw,4.2rem);font-weight:800;
+  margin-bottom:20px;
+  animation:fadeUp .7s var(--ease) .1s both;
+}
+.hero-title em{font-style:italic;font-weight:700;}
+.hero-sub{
+  font-size:1.05rem;color:var(--muted);margin-bottom:36px;
+  max-width:480px;font-weight:300;
+  animation:fadeUp .7s var(--ease) .2s both;
+}
+.hero-actions{display:flex;gap:14px;flex-wrap:wrap;animation:fadeUp .7s var(--ease) .3s both;}
+.hero-stats{
+  display:flex;gap:28px;margin-top:48px;flex-wrap:wrap;
+  animation:fadeUp .7s var(--ease) .4s both;
+}
+.hstat{display:flex;flex-direction:column;}
+.hstat-num{font-family:'Playfair Display',serif;font-size:1.9rem;font-weight:800;line-height:1;}
+.hstat-num span{font-size:1.9rem;color:var(--amber);}
+.hstat-lbl{font-size:.75rem;color:var(--muted);letter-spacing:.05em;margin-top:4px;font-weight:500;}
+.hstat-sep{width:1px;background:var(--border);align-self:stretch;}
+
+/* Hero visual panel */
+.hero-panel{
+  background:rgba(22,21,44,.7);
+  backdrop-filter:blur(24px);
+  border:1px solid var(--border);
+  border-radius:var(--r-xl);
+  padding:32px;
+  animation:fadeUp .8s var(--ease) .2s both;
+  position:relative;overflow:hidden;
+}
+.hero-panel::before{
+  content:'';position:absolute;top:-40px;right:-40px;
+  width:180px;height:180px;
+  border-radius:50%;
+  background:radial-gradient(circle,rgba(245,158,11,.12),transparent 70%);
+}
+.panel-header{
+  display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;
+}
+.panel-dots{display:flex;gap:7px;}
+.panel-dot{width:10px;height:10px;border-radius:50%;}
+.panel-dot:nth-child(1){background:#f43f5e;}
+.panel-dot:nth-child(2){background:#f59e0b;}
+.panel-dot:nth-child(3){background:#4ade80;}
+.panel-title{font-size:.78rem;color:var(--muted);font-weight:500;letter-spacing:.05em;}
+
+.emotion-wheel{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:20px;
+}
+.emo-chip{
+  display:flex;flex-direction:column;align-items:center;gap:6px;
+  padding:14px 10px;border-radius:var(--r-md);
+  border:1px solid var(--border);background:var(--faint);
+  font-size:.78rem;font-weight:600;color:var(--muted);
+  transition:var(--t);cursor:default;
+}
+.emo-chip.active{border-color:rgba(245,158,11,.4);background:rgba(245,158,11,.08);color:var(--amber);}
+.emo-chip .emo-emoji{font-size:1.6rem;}
+.emo-chip .emo-bar{
+  width:100%;height:4px;border-radius:2px;background:rgba(255,255,255,.08);overflow:hidden;
+}
+.emo-bar-fill{height:100%;border-radius:2px;transition:width 1.2s var(--ease);}
+
+.panel-insight{
+  background:rgba(245,158,11,.07);border:1px solid rgba(245,158,11,.2);
+  border-radius:var(--r-md);padding:14px 16px;
+  font-size:.84rem;color:var(--text);line-height:1.6;
+}
+.panel-insight strong{color:var(--amber);}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:translateY(0)}}
+
+/* ═══════════════════════ QUICK STATS STRIP ═══════════════════════ */
+.stats-strip{
+  background:rgba(22,21,44,.5);
+  border-top:1px solid var(--border);border-bottom:1px solid var(--border);
+  padding:36px 0;
+}
+.stats-row{display:flex;align-items:center;justify-content:space-around;flex-wrap:wrap;gap:24px;}
+.strip-stat{text-align:center;}
+.strip-num{
+  font-family:'Playfair Display',serif;font-size:2.2rem;font-weight:800;
+  background:var(--grad-warm);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+.strip-lbl{font-size:.78rem;color:var(--muted);font-weight:500;margin-top:4px;}
+
+/* ═══════════════════════ ANALYZER ═══════════════════════ */
+.analyzer-wrap{max-width:860px;margin:0 auto;}
+
+.mood-select-row{
+  display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:28px;
+}
+.mood-btn{
+  display:flex;flex-direction:column;align-items:center;gap:6px;
+  padding:16px 8px;border-radius:var(--r-md);
+  background:var(--faint);border:1px solid var(--border);
+  cursor:pointer;transition:var(--t);font-family:'Outfit',sans-serif;
+  font-size:.78rem;font-weight:500;color:var(--muted);
+}
+.mood-btn .mb-emoji{font-size:1.8rem;}
+.mood-btn:hover,.mood-btn.selected{border-color:rgba(245,158,11,.4);background:rgba(245,158,11,.08);color:var(--text);}
+
+.ana-label{
+  font-size:.78rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;
+  color:var(--muted);margin-bottom:10px;display:block;
+}
+
+.textarea-wrap{position:relative;}
+.ana-textarea{
+  width:100%;min-height:140px;
+  background:rgba(8,8,15,.5);
+  border:1px solid var(--border);border-radius:var(--r-md);
+  padding:18px 20px;
+  font-family:'Outfit',sans-serif;font-size:.95rem;color:var(--text);
+  resize:vertical;outline:none;transition:var(--t);line-height:1.7;
+}
+.ana-textarea::placeholder{color:rgba(150,147,192,.5);}
+.ana-textarea:focus{border-color:rgba(245,158,11,.45);box-shadow:0 0 0 4px rgba(245,158,11,.07);}
+.char-display{
+  position:absolute;bottom:12px;right:16px;
+  font-size:.72rem;color:var(--muted);font-family:'DM Mono',monospace;
+}
+
+.intensity-row{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:20px 0;}
+.intensity-labels{display:flex;justify-content:space-between;font-size:.72rem;color:var(--muted);margin-top:6px;}
+input[type=range]{
+  -webkit-appearance:none;width:100%;height:5px;
+  border-radius:3px;background:var(--border);outline:none;cursor:pointer;
+}
+input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none;width:18px;height:18px;border-radius:50%;
+  background:var(--grad-warm);cursor:pointer;
+  box-shadow:0 2px 10px rgba(245,158,11,.4);
+}
+.intensity-val{
+  font-family:'DM Mono',monospace;font-size:.82rem;
+  color:var(--amber);background:rgba(245,158,11,.1);
+  border:1px solid rgba(245,158,11,.2);border-radius:6px;
+  padding:4px 10px;flex-shrink:0;min-width:36px;text-align:center;
+}
+
+/* Results */
+.results-area{display:none;margin-top:36px;animation:fadeIn .5s var(--ease);}
+@keyframes fadeIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+
+.results-top{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:20px;
+}
+.rcard{
+  background:var(--faint);border:1px solid var(--border);
+  border-radius:var(--r-md);padding:20px 16px;text-align:center;
+  transition:var(--t);
+}
+.rcard:hover{background:rgba(255,255,255,.07);transform:translateY(-4px);}
+.rcard-label{font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:8px;font-weight:600;}
+.rcard-value{font-family:'Playfair Display',serif;font-size:1.4rem;font-weight:700;}
+.rcard-bar{height:4px;border-radius:2px;background:rgba(255,255,255,.08);margin-top:10px;overflow:hidden;}
+.rcard-bar-fill{height:100%;border-radius:2px;transition:width 1s var(--ease);}
+
+.insight-box{
+  background:rgba(22,21,44,.8);border:1px solid var(--border);
+  border-radius:var(--r-lg);padding:28px 32px;margin-bottom:16px;
+}
+.insight-header{display:flex;align-items:center;gap:10px;margin-bottom:16px;}
+.insight-header h3{font-size:1.2rem;font-family:'Playfair Display',serif;}
+.insight-icon{
+  width:38px;height:38px;border-radius:10px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:1rem;flex-shrink:0;
+}
+.insight-text{color:var(--muted);font-size:.93rem;line-height:1.8;margin-bottom:16px;}
+
+.quote-strip{
+  border-left:3px solid var(--amber);
+  padding:12px 20px;
+  background:rgba(245,158,11,.06);
+  border-radius:0 var(--r-sm) var(--r-sm) 0;
+  font-style:italic;color:var(--muted);font-size:.88rem;
+  margin-bottom:16px;
+}
+
+.actions-row{display:flex;flex-wrap:wrap;gap:10px;}
+.act-chip{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:8px 16px;border-radius:100px;
+  font-size:.8rem;font-weight:600;cursor:default;
+}
+.act-chip-warm{background:rgba(245,158,11,.12);border:1px solid rgba(245,158,11,.25);color:var(--amber);}
+.act-chip-cool{background:rgba(45,212,191,.1);border:1px solid rgba(45,212,191,.25);color:var(--teal);}
+.act-chip-violet{background:rgba(129,140,248,.1);border:1px solid rgba(129,140,248,.25);color:var(--violet);}
+
+/* Mini breathing widget inside results */
+.breathe-mini{
+  display:flex;align-items:center;gap:16px;
+  background:rgba(129,140,248,.07);border:1px solid rgba(129,140,248,.2);
+  border-radius:var(--r-md);padding:16px 20px;
+  font-size:.87rem;color:var(--muted);
+}
+.breathe-dot-mini{
+  width:20px;height:20px;border-radius:50%;
+  background:var(--grad-cool);flex-shrink:0;
+}
+.breathe-dot-mini.animate{animation:breatheMini 8s ease-in-out infinite;}
+@keyframes breatheMini{
+  0%,100%{transform:scale(1);opacity:.8}
+  37.5%{transform:scale(1.8);opacity:1}
+  62.5%{transform:scale(1.8);opacity:1}
+}
+
+/* Loader */
+.loader{display:none;justify-content:center;align-items:center;gap:12px;margin:24px 0;color:var(--muted);font-size:.9rem;}
+.spin{
+  width:24px;height:24px;border:2.5px solid var(--border);
+  border-top-color:var(--amber);border-radius:50%;
+  animation:spin 1s linear infinite;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ═══════════════════════ MOOD HISTORY ═══════════════════════ */
+.history-grid{display:flex;flex-direction:column;gap:12px;max-width:760px;margin:0 auto;}
+.hist-item{
+  display:flex;align-items:center;gap:16px;
+  background:var(--faint);border:1px solid var(--border);
+  border-radius:var(--r-md);padding:16px 20px;transition:var(--t);
+}
+.hist-item:hover{background:rgba(255,255,255,.06);border-color:var(--border2);}
+.hist-emoji{font-size:1.6rem;flex-shrink:0;}
+.hist-info{flex:1;}
+.hist-mood{font-weight:600;font-size:.95rem;margin-bottom:2px;}
+.hist-preview{font-size:.8rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:360px;}
+.hist-meta{text-align:right;flex-shrink:0;}
+.hist-time{font-size:.75rem;color:var(--muted);font-family:'DM Mono',monospace;}
+.hist-stress{font-size:.7rem;font-weight:600;margin-top:4px;}
+.hist-empty{text-align:center;padding:60px;color:var(--muted);}
+.hist-empty span{font-size:3rem;display:block;margin-bottom:12px;}
+.hist-actions{display:flex;gap:10px;justify-content:flex-end;margin-bottom:20px;max-width:760px;margin-left:auto;margin-right:auto;}
+
+/* Mood trend chart */
+.trend-row{
+  display:flex;align-items:flex-end;gap:8px;
+  max-width:760px;margin:0 auto 32px;
+  height:80px;
+  background:var(--faint);border:1px solid var(--border);
+  border-radius:var(--r-md);padding:12px 16px;
+}
+.trend-bar{
+  flex:1;border-radius:4px 4px 0 0;
+  transition:height 1s var(--ease);min-height:4px;
+  position:relative;cursor:default;
+}
+.trend-bar::after{
+  content:attr(data-mood);
+  position:absolute;bottom:-20px;left:50%;transform:translateX(-50%);
+  font-size:.6rem;color:var(--muted);white-space:nowrap;
+}
+
+/* ═══════════════════════ BREATHING TOOL ═══════════════════════ */
+.breath-section{background:rgba(8,8,15,.4);border-top:1px solid var(--border);border-bottom:1px solid var(--border);}
+
+.breath-center{text-align:center;max-width:500px;margin:0 auto;}
+.breath-ring-wrap{
+  position:relative;width:220px;height:220px;margin:40px auto;
+}
+.breath-ring{
+  position:absolute;inset:0;border-radius:50%;
+  border:2px solid rgba(245,158,11,.2);
+}
+.breath-ring-2{border-color:rgba(129,140,248,.15);inset:14px;}
+.breath-ring-3{border-color:rgba(45,212,191,.12);inset:28px;}
+.breath-circle{
+  position:absolute;inset:42px;border-radius:50%;
+  background:radial-gradient(circle,rgba(245,158,11,.25),rgba(129,140,248,.2));
+  display:flex;align-items:center;justify-content:center;
+  transition:transform 4s var(--ease);
+}
+.breath-circle.inhale{transform:scale(1.55);background:radial-gradient(circle,rgba(45,212,191,.35),rgba(129,140,248,.2));}
+.breath-circle.hold{transform:scale(1.55);}
+.breath-circle.exhale{transform:scale(1);}
+.breath-label{
+  font-family:'Playfair Display',serif;font-size:1.1rem;font-weight:700;
+  pointer-events:none;
+}
+.breath-instruction{
+  font-size:1rem;color:var(--muted);margin-bottom:24px;min-height:28px;
+  transition:opacity .4s;
+}
+.breath-timer-ring{
+  position:absolute;inset:0;border-radius:50%;
+  border:3px solid rgba(245,158,11,.6);
+  clip-path:circle(50%);
+  animation:none;
+}
+.breath-controls{display:flex;gap:12px;justify-content:center;}
+
+/* ═══════════════════════ TIPS LIBRARY ═══════════════════════ */
+.tips-filter{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-bottom:36px;}
+.filter-pill{
+  padding:8px 20px;border-radius:100px;
+  background:var(--faint);border:1px solid var(--border);
+  font-size:.82rem;font-weight:600;color:var(--muted);
+  cursor:pointer;transition:var(--t);
+}
+.filter-pill:hover,.filter-pill.active{
+  background:rgba(245,158,11,.1);border-color:rgba(245,158,11,.3);color:var(--amber);
+}
+.tips-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:20px;}
+.tip-card{
+  background:var(--faint);border:1px solid var(--border);
+  border-radius:var(--r-lg);padding:28px 24px;
+  transition:var(--t);position:relative;overflow:hidden;
+}
+.tip-card:hover{background:rgba(255,255,255,.06);transform:translateY(-5px);border-color:var(--border2);}
+.tip-cat{
+  display:inline-flex;align-items:center;gap:6px;
+  font-size:.68rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;
+  padding:4px 12px;border-radius:100px;margin-bottom:16px;
+}
+.tip-cat-mindful{background:rgba(129,140,248,.12);color:var(--violet);}
+.tip-cat-physical{background:rgba(74,222,128,.1);color:var(--green);}
+.tip-cat-social{background:rgba(251,113,133,.1);color:var(--coral);}
+.tip-cat-focus{background:rgba(56,189,248,.1);color:var(--sky);}
+.tip-cat-sleep{background:rgba(45,212,191,.1);color:var(--teal);}
+.tip-icon{font-size:2rem;margin-bottom:12px;display:block;}
+.tip-card h4{font-family:'Playfair Display',serif;font-size:1.1rem;margin-bottom:8px;}
+.tip-card p{font-size:.85rem;color:var(--muted);line-height:1.7;}
+.tip-card-accent{
+  position:absolute;bottom:0;left:0;right:0;height:3px;
+  background:var(--grad-warm);opacity:0;transition:var(--t);
+}
+.tip-card:hover .tip-card-accent{opacity:1;}
+
+/* ═══════════════════════ HOW IT WORKS ═══════════════════════ */
+.steps-row{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:32px;
+  position:relative;
+}
+.steps-row::before{
+  content:'';position:absolute;top:52px;left:calc(16.66% + 20px);
+  right:calc(16.66% + 20px);height:1px;
+  background:linear-gradient(90deg,var(--amber),rgba(245,158,11,0));
+  pointer-events:none;
+}
+.step{text-align:center;padding:0 16px;}
+.step-num{
+  width:56px;height:56px;border-radius:50%;
+  background:var(--grad-warm);
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Playfair Display',serif;font-size:1.4rem;font-weight:800;
+  color:#1a0a00;margin:0 auto 20px;
+  box-shadow:0 4px 20px rgba(245,158,11,.35);
+}
+.step h3{font-size:1.2rem;margin-bottom:10px;}
+.step p{font-size:.88rem;color:var(--muted);line-height:1.7;}
+
+/* ═══════════════════════ FAQ ═══════════════════════ */
+.faq-list{max-width:700px;margin:0 auto;display:flex;flex-direction:column;gap:14px;}
+.faq-item{
+  background:var(--faint);border:1px solid var(--border);
+  border-radius:var(--r-md);overflow:hidden;transition:var(--t);
+}
+.faq-item:hover{border-color:var(--border2);}
+.faq-q{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:20px 24px;cursor:pointer;font-weight:600;font-size:.95rem;
+  gap:16px;
+}
+.faq-icon{
+  width:26px;height:26px;border-radius:50%;flex-shrink:0;
+  background:var(--faint);border:1px solid var(--border);
+  display:flex;align-items:center;justify-content:center;
+  font-size:.9rem;transition:var(--t);
+}
+.faq-item.open .faq-icon{transform:rotate(45deg);background:rgba(245,158,11,.1);border-color:rgba(245,158,11,.3);color:var(--amber);}
+.faq-a{
+  max-height:0;overflow:hidden;transition:max-height .4s var(--ease),padding .3s;
+  font-size:.88rem;color:var(--muted);line-height:1.8;
+  padding:0 24px;
+}
+.faq-item.open .faq-a{max-height:200px;padding:0 24px 20px;}
+
+/* ═══════════════════════ ABOUT ═══════════════════════ */
+.about-grid{display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:center;}
+.about-img-card{
+  background:var(--faint);border:1px solid var(--border);
+  border-radius:var(--r-xl);padding:40px;text-align:center;
+  position:relative;overflow:hidden;
+}
+.about-img-card::before{
+  content:'';position:absolute;top:-30px;right:-30px;
+  width:160px;height:160px;border-radius:50%;
+  background:radial-gradient(circle,rgba(245,158,11,.15),transparent 70%);
+}
+.about-icon-big{font-size:5rem;display:block;margin-bottom:16px;}
+.about-privacy{
+  display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:24px;
+}
+.priv-chip{
+  background:rgba(255,255,255,.03);border:1px solid var(--border);
+  border-radius:var(--r-sm);padding:12px;text-align:left;
+}
+.priv-chip strong{font-size:.8rem;display:block;margin-bottom:3px;}
+.priv-chip span{font-size:.72rem;color:var(--muted);}
+
+.about-content h2{font-size:clamp(1.8rem,3vw,2.6rem);margin-bottom:20px;}
+.about-content p{color:var(--muted);font-size:.93rem;line-height:1.85;margin-bottom:16px;}
+.about-vals{display:flex;flex-direction:column;gap:12px;margin-top:24px;}
+.aval{
+  display:flex;align-items:flex-start;gap:14px;
+  padding:16px;background:var(--faint);border:1px solid var(--border);
+  border-radius:var(--r-md);transition:var(--t);
+}
+.aval:hover{border-color:rgba(245,158,11,.25);background:rgba(245,158,11,.05);}
+.aval-icon{font-size:1.3rem;flex-shrink:0;margin-top:2px;}
+.aval h4{font-size:.9rem;margin-bottom:4px;}
+.aval p{font-size:.82rem;color:var(--muted);}
+
+/* ═══════════════════════ FEATURES ═══════════════════════ */
+.features-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;}
+.feat-card{
+  background:var(--faint);border:1px solid var(--border);
+  border-radius:var(--r-lg);padding:30px 24px;transition:var(--t);
+}
+.feat-card:hover{background:rgba(255,255,255,.06);transform:translateY(-6px);border-color:var(--border2);}
+.feat-icon-wrap{
+  width:50px;height:50px;border-radius:var(--r-sm);
+  display:flex;align-items:center;justify-content:center;
+  font-size:1.2rem;margin-bottom:18px;
+}
+.feat-card h3{font-size:1.05rem;margin-bottom:8px;}
+.feat-card p{font-size:.84rem;color:var(--muted);line-height:1.7;}
+
+/* ═══════════════════════ JOURNAL ═══════════════════════ */
+.journal-wrap{max-width:720px;margin:0 auto;}
+.journal-input{
+  background:rgba(8,8,15,.5);border:1px solid var(--border);
+  border-radius:var(--r-md);padding:18px 20px;width:100%;
+  font-family:'Outfit',sans-serif;font-size:.93rem;color:var(--text);
+  resize:none;outline:none;min-height:100px;transition:var(--t);
+  margin-bottom:12px;
+}
+.journal-input:focus{border-color:rgba(129,140,248,.4);box-shadow:0 0 0 4px rgba(129,140,248,.06);}
+.journal-input::placeholder{color:rgba(150,147,192,.45);}
+.journal-entries{display:flex;flex-direction:column;gap:12px;margin-top:24px;}
+.journal-entry{
+  background:var(--faint);border:1px solid var(--border);
+  border-radius:var(--r-md);padding:16px 20px;transition:var(--t);
+  display:flex;align-items:flex-start;gap:12px;
+}
+.journal-entry:hover{border-color:var(--border2);}
+.je-emoji{font-size:1.5rem;flex-shrink:0;}
+.je-body{flex:1;}
+.je-text{font-size:.88rem;color:var(--muted);line-height:1.6;}
+.je-time{font-size:.7rem;color:rgba(150,147,192,.5);margin-top:5px;font-family:'DM Mono',monospace;}
+.je-del{background:none;border:none;color:var(--muted);cursor:pointer;font-size:.9rem;opacity:.5;transition:var(--t);padding:4px;}
+.je-del:hover{opacity:1;color:var(--coral);}
+.journal-empty{text-align:center;padding:40px;color:var(--muted);font-size:.88rem;}
+
+/* ═══════════════════════ FOOTER ═══════════════════════ */
+.footer{background:rgba(8,8,15,.7);border-top:1px solid var(--border);padding:64px 0 32px;}
+.footer-grid{display:grid;grid-template-columns:2fr 1fr 1fr;gap:48px;margin-bottom:48px;}
+.footer-brand p{font-size:.87rem;color:var(--muted);margin:14px 0 20px;max-width:260px;line-height:1.7;}
+.footer-col h4{font-size:.78rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:16px;}
+.footer-col ul{list-style:none;display:flex;flex-direction:column;gap:10px;}
+.footer-col ul li a{font-size:.87rem;color:rgba(150,147,192,.7);text-decoration:none;transition:var(--t);}
+.footer-col ul li a:hover{color:var(--amber);}
+.footer-socials{display:flex;gap:10px;margin-top:4px;}
+.soc-btn{
+  width:38px;height:38px;border-radius:var(--r-sm);
+  display:flex;align-items:center;justify-content:center;
+  background:var(--faint);border:1px solid var(--border);
+  color:var(--muted);transition:var(--t);text-decoration:none;
+}
+.soc-btn:hover{background:rgba(245,158,11,.1);border-color:rgba(245,158,11,.3);color:var(--amber);transform:translateY(-3px);}
+.footer-bottom{
+  border-top:1px solid var(--border);padding-top:24px;
+  display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;
+}
+.footer-bottom p{font-size:.8rem;color:rgba(150,147,192,.5);}
+
+/* ── Reveal Animations ── */
+.reveal{opacity:0;transform:translateY(28px);transition:opacity .7s var(--ease),transform .7s var(--ease);}
+.reveal.show{opacity:1;transform:translateY(0);}
+.reveal-d1{transition-delay:.1s} .reveal-d2{transition-delay:.2s}
+.reveal-d3{transition-delay:.3s} .reveal-d4{transition-delay:.4s}
+
+/* ── Back to top ── */
+.btt{
+  position:fixed;bottom:28px;right:28px;z-index:999;
+  width:44px;height:44px;border-radius:50%;
+  background:var(--grad-warm);color:#1a0a00;font-size:1.1rem;
+  display:flex;align-items:center;justify-content:center;
+  cursor:pointer;border:none;
+  opacity:0;visibility:hidden;transform:translateY(12px);transition:var(--t);
+  box-shadow:0 4px 20px rgba(245,158,11,.35);
+}
+.btt.visible{opacity:1;visibility:visible;transform:translateY(0);}
+.btt:hover{transform:translateY(-4px);box-shadow:0 8px 28px rgba(245,158,11,.5);}
+
+/* ── Scrollbar ── */
+::-webkit-scrollbar{width:6px}
+::-webkit-scrollbar-track{background:var(--ink)}
+::-webkit-scrollbar-thumb{background:var(--lift);border-radius:3px}
+::-webkit-scrollbar-thumb:hover{background:var(--amber)}
+::selection{background:rgba(245,158,11,.22);color:var(--text)}
+
+/* ── Responsive ── */
+@media(max-width:1024px){
+  .hero-grid{grid-template-columns:1fr;gap:40px;}
+  .hero-panel{max-width:520px;}
+  .features-grid{grid-template-columns:repeat(2,1fr);}
+  .about-grid{grid-template-columns:1fr;}
+  .footer-grid{grid-template-columns:1fr 1fr;}
+}
+@media(max-width:768px){
+  .nav-links{
+    position:fixed;top:var(--nav-h);left:0;right:0;
+    background:rgba(8,8,15,.97);backdrop-filter:blur(24px);
+    flex-direction:column;padding:20px;gap:4px;
+    border-bottom:1px solid var(--border);
+    opacity:0;pointer-events:none;transform:translateY(-12px);transition:var(--t);
+  }
+  .nav-links.open{opacity:1;pointer-events:all;transform:translateY(0);}
+  .hamburger{display:flex;}
+  .nav-links li a{width:100%;padding:12px 16px;display:block;}
+  .mood-select-row{grid-template-columns:repeat(3,1fr);}
+  .results-top{grid-template-columns:repeat(2,1fr);}
+  .steps-row{grid-template-columns:1fr;}
+  .steps-row::before{display:none}
+  .features-grid{grid-template-columns:1fr;}
+  .footer-grid{grid-template-columns:1fr;}
+  .hero-stats{gap:16px;}
+  .hstat-sep{display:none}
+  .about-privacy{grid-template-columns:1fr;}
+  .trend-row{gap:4px;}
+}
+@media(max-width:480px){
+  .results-top{grid-template-columns:1fr;}
+  .mood-select-row{grid-template-columns:repeat(2,1fr);}
+  .section{padding:64px 0;}
+  .emotion-wheel{grid-template-columns:repeat(2,1fr);}
+}
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════ NAVBAR ══════════════════════════ -->
+<nav class="navbar" id="navbar">
+  <div class="nav-inner">
+    <a href="#home" class="nav-logo">
+      <span class="logo-dot"></span>
+      <span class="warm-text">MindMirror</span>
+    </a>
+    <ul class="nav-links" id="navLinks">
+      <li><a href="#home" class="active">Home</a></li>
+      <li><a href="#analyzer">Analyzer</a></li>
+      <li><a href="#history">History</a></li>
+      <li><a href="#breathe">Breathe</a></li>
+      <li><a href="#tips">Tips</a></li>
+      <li><a href="#journal">Journal</a></li>
+      <li><a href="#about">About</a></li>
+    </ul>
+    <a href="#analyzer" class="btn btn-warm btn-sm" style="margin-left:auto;">Analyze Now</a>
+    <button class="hamburger" id="hamburger" aria-label="Menu"><span></span><span></span><span></span></button>
+  </div>
+</nav>
+
+<!-- ══════════════════════════ HERO ══════════════════════════ -->
+<section id="home" class="hero">
+  <div class="hero-orb hero-orb-1"></div>
+  <div class="hero-orb hero-orb-2"></div>
+  <div class="container">
+    <div class="hero-grid">
+      <div class="hero-left">
+        <div class="hero-badge">🧠 AI Emotion Intelligence</div>
+        <h1 class="hero-title">
+          See your <span class="warm-text">emotions</span><br/>
+          with <em>clarity</em>
+        </h1>
+        <p class="hero-sub">
+          MindMirror decodes your emotional state using advanced multi-layer keyword analysis,
+          then delivers personalized wellness insights — all privately in your browser.
+        </p>
+        <div class="hero-actions">
+          <a href="#analyzer" class="btn btn-warm">🪞 Try the Analyzer</a>
+          <a href="#how-it-works" class="btn btn-outline">How It Works</a>
+        </div>
+        <div class="hero-stats">
+          <div class="hstat">
+            <div class="hstat-num">7<span>+</span></div>
+            <div class="hstat-lbl">Emotions detected</div>
+          </div>
+          <div class="hstat-sep"></div>
+          <div class="hstat">
+            <div class="hstat-num">200<span>+</span></div>
+            <div class="hstat-lbl">Keyword signals</div>
+          </div>
+          <div class="hstat-sep"></div>
+          <div class="hstat">
+            <div class="hstat-num">100<span>%</span></div>
+            <div class="hstat-lbl">Private & offline</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-panel glass">
+        <div class="panel-header">
+          <div class="panel-dots"><span class="panel-dot"></span><span class="panel-dot"></span><span class="panel-dot"></span></div>
+          <span class="panel-title">Live Emotion Scan</span>
+        </div>
+        <div class="emotion-wheel">
+          <div class="emo-chip active" data-c="#f59e0b">
+            <div class="emo-emoji">😊</div>
+            <div>Happy</div>
+            <div class="emo-bar"><div class="emo-bar-fill" style="width:78%;background:#f59e0b"></div></div>
+          </div>
+          <div class="emo-chip" data-c="#818cf8">
+            <div class="emo-emoji">😌</div>
+            <div>Calm</div>
+            <div class="emo-bar"><div class="emo-bar-fill" style="width:55%;background:#818cf8"></div></div>
+          </div>
+          <div class="emo-chip" data-c="#fb7185">
+            <div class="emo-emoji">😟</div>
+            <div>Anxious</div>
+            <div class="emo-bar"><div class="emo-bar-fill" style="width:20%;background:#fb7185"></div></div>
+          </div>
+          <div class="emo-chip" data-c="#2dd4bf">
+            <div class="emo-emoji">🤩</div>
+            <div>Excited</div>
+            <div class="emo-bar"><div class="emo-bar-fill" style="width:65%;background:#2dd4bf"></div></div>
+          </div>
+          <div class="emo-chip" data-c="#fb923c">
+            <div class="emo-emoji">😤</div>
+            <div>Angry</div>
+            <div class="emo-bar"><div class="emo-bar-fill" style="width:10%;background:#fb923c"></div></div>
+          </div>
+          <div class="emo-chip" data-c="#94a3b8">
+            <div class="emo-emoji">😐</div>
+            <div>Neutral</div>
+            <div class="emo-bar"><div class="emo-bar-fill" style="width:30%;background:#94a3b8"></div></div>
+          </div>
+        </div>
+        <div class="panel-insight">
+          <strong>Insight:</strong> Your primary emotion is <strong style="color:var(--amber)">happiness</strong> with high energy. This is a great time for creative work and social connection.
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════ STATS STRIP ══════════════════════════ -->
+<div class="stats-strip">
+  <div class="container">
+    <div class="stats-row">
+      <div class="strip-stat"><div class="strip-num">7</div><div class="strip-lbl">Emotion categories</div></div>
+      <div class="strip-stat"><div class="strip-num">4</div><div class="strip-lbl">Wellness dimensions</div></div>
+      <div class="strip-stat"><div class="strip-num">30+</div><div class="strip-lbl">Expert wellness tips</div></div>
+      <div class="strip-stat"><div class="strip-num">0ms</div><div class="strip-lbl">Server round-trips</div></div>
+      <div class="strip-stat"><div class="strip-num">∞</div><div class="strip-lbl">Private journaling</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════ ANALYZER ══════════════════════════ -->
+<section id="analyzer" class="section">
+  <div class="container">
+    <div class="section-header reveal">
+      <span class="tag">Core Tool</span>
+      <h2>Emotion <span class="warm-text">Analyzer</span></h2>
+      <p>Express yourself freely. Our multi-signal engine reads mood, stress, energy, and confidence simultaneously.</p>
+    </div>
+
+    <div class="analyzer-wrap">
+      <div class="glass" style="padding:36px;">
+
+        <!-- Quick mood picker -->
+        <span class="ana-label">Quick mood hint (optional)</span>
+        <div class="mood-select-row" id="moodPicker">
+          <button class="mood-btn" data-mood="happy"><span class="mb-emoji">😊</span>Happy</button>
+          <button class="mood-btn" data-mood="sad"><span class="mb-emoji">😔</span>Sad</button>
+          <button class="mood-btn" data-mood="anxious"><span class="mb-emoji">😟</span>Anxious</button>
+          <button class="mood-btn" data-mood="angry"><span class="mb-emoji">😠</span>Angry</button>
+          <button class="mood-btn" data-mood="excited"><span class="mb-emoji">🤩</span>Excited</button>
+          <button class="mood-btn" data-mood="tired"><span class="mb-emoji">😴</span>Tired</button>
+          <button class="mood-btn" data-mood="calm"><span class="mb-emoji">😌</span>Calm</button>
+          <button class="mood-btn" data-mood="confused"><span class="mb-emoji">😕</span>Confused</button>
+          <button class="mood-btn" data-mood="grateful"><span class="mb-emoji">🙏</span>Grateful</button>
+          <button class="mood-btn" data-mood="neutral"><span class="mb-emoji">😐</span>Neutral</button>
+        </div>
+
+        <!-- Text input -->
+        <span class="ana-label" style="margin-top:24px;display:block;">Describe how you're feeling</span>
+        <div class="textarea-wrap">
+          <textarea class="ana-textarea" id="mainInput" maxlength="800" placeholder="Write freely… I've been feeling really overwhelmed lately with deadlines, but I'm also excited about the weekend trip I planned. It's hard to balance everything…"></textarea>
+          <span class="char-display"><span id="charNum">0</span>/800</span>
+        </div>
+
+        <!-- Intensity slider -->
+        <div style="margin-top:20px;">
+          <span class="ana-label">Emotion intensity</span>
+          <div class="intensity-row">
+            <span style="font-size:.8rem;color:var(--muted)">Low</span>
+            <input type="range" id="intensitySlider" min="1" max="10" value="5" style="flex:1;margin:0 12px;"/>
+            <span style="font-size:.8rem;color:var(--muted)">High</span>
+            <span class="intensity-val" id="intensityVal">5</span>
+          </div>
+        </div>
+
+        <div style="text-align:center;margin-top:28px;display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
+          <button class="btn btn-warm" id="analyzeBtn">🧠 Analyze My Emotions</button>
+          <button class="btn btn-outline" id="clearBtn">Clear</button>
+        </div>
+
+        <!-- Loader -->
+        <div class="loader" id="loader"><div class="spin"></div> Analyzing emotional patterns…</div>
+
+        <!-- Results -->
+        <div class="results-area" id="resultsArea">
+
+          <!-- 4 metric cards -->
+          <div class="results-top" id="resultCards">
+            <div class="rcard">
+              <div class="rcard-label">Primary Mood</div>
+              <div class="rcard-value" id="r-mood">—</div>
+              <div class="rcard-bar"><div class="rcard-bar-fill" id="r-mood-bar" style="width:0%"></div></div>
+            </div>
+            <div class="rcard">
+              <div class="rcard-label">Stress Level</div>
+              <div class="rcard-value" id="r-stress">—</div>
+              <div class="rcard-bar"><div class="rcard-bar-fill" id="r-stress-bar" style="width:0%"></div></div>
+            </div>
+            <div class="rcard">
+              <div class="rcard-label">Energy Level</div>
+              <div class="rcard-value" id="r-energy">—</div>
+              <div class="rcard-bar"><div class="rcard-bar-fill" id="r-energy-bar" style="width:0%"></div></div>
+            </div>
+            <div class="rcard">
+              <div class="rcard-label">Confidence</div>
+              <div class="rcard-value" id="r-conf">—</div>
+              <div class="rcard-bar"><div class="rcard-bar-fill" id="r-conf-bar" style="width:0%"></div></div>
+            </div>
+          </div>
+
+          <!-- Main insight box -->
+          <div class="insight-box">
+            <div class="insight-header">
+              <div class="insight-icon" style="background:rgba(245,158,11,.1);color:var(--amber);">✨</div>
+              <h3>Personalized Insight</h3>
+            </div>
+            <p class="insight-text" id="insightText"></p>
+            <div class="quote-strip" id="quoteText"></div>
+            <div class="actions-row" id="actionsRow"></div>
+          </div>
+
+          <!-- Breathing suggestion if stressed -->
+          <div class="breathe-mini" id="breatheSuggestion" style="display:none;">
+            <div class="breathe-dot-mini animate"></div>
+            <div>
+              <strong style="color:var(--violet);">Try a breathing exercise</strong>
+              <p style="font-size:.8rem;margin-top:3px;">High stress detected. A short breathing session can help calm your nervous system.</p>
+            </div>
+            <a href="#breathe" class="btn btn-outline btn-sm" style="flex-shrink:0;">Start →</a>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════ MOOD HISTORY ══════════════════════════ -->
+<section id="history" class="section" style="background:rgba(8,8,15,.3);">
+  <div class="container">
+    <div class="section-header reveal">
+      <span class="tag">Track Patterns</span>
+      <h2>Your Mood <span class="warm-text">History</span></h2>
+      <p>See how your emotional state has shifted over time. Every analysis is stored privately in your browser.</p>
+    </div>
+
+    <!-- Trend chart -->
+    <div class="trend-row" id="trendRow">
+      <div style="display:flex;align-items:center;justify-content:center;width:100%;color:var(--muted);font-size:.85rem;">No data yet. Run your first analysis above ↑</div>
+    </div>
+
+    <div class="hist-actions">
+      <button class="btn btn-outline btn-sm" id="clearHistBtn">🗑 Clear History</button>
+    </div>
+
+    <div class="history-grid" id="historyGrid">
+      <div class="hist-empty"><span>🪞</span>Your emotion history will appear here after your first analysis.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════ HOW IT WORKS ══════════════════════════ -->
+<section id="how-it-works" class="section">
+  <div class="container">
+    <div class="section-header reveal">
+      <span class="tag">The Process</span>
+      <h2>How It <span class="warm-text">Works</span></h2>
+      <p>A three-phase analysis pipeline runs entirely in your browser — no servers, no data leaving your device.</p>
+    </div>
+    <div class="steps-row">
+      <div class="step reveal">
+        <div class="step-num">1</div>
+        <h3>Signal Capture</h3>
+        <p>You describe your emotional state in natural language. The richer your description, the more precise the analysis. A quick-select mood hint can also guide the engine.</p>
+      </div>
+      <div class="step reveal reveal-d1">
+        <div class="step-num">2</div>
+        <h3>Multi-Layer Analysis</h3>
+        <p>Our keyword engine scans 200+ emotional signals across 4 dimensions — mood, stress, energy, and confidence — weighing intensity and context.</p>
+      </div>
+      <div class="step reveal reveal-d2">
+        <div class="step-num">3</div>
+        <h3>Personalized Reflection</h3>
+        <p>You receive a detailed emotional profile with tailored advice, motivational quotes, actionable strategies, and a breathing recommendation if stress is high.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════ BREATHING TOOL ══════════════════════════ -->
+<section id="breathe" class="section breath-section">
+  <div class="container">
+    <div class="section-header reveal">
+      <span class="tag">Calm Your Mind</span>
+      <h2>Guided <span class="warm-text">Breathing</span></h2>
+      <p>Use the 4-7-8 breathing method to calm your nervous system and reduce anxiety in under 2 minutes.</p>
+    </div>
+
+    <div class="breath-center">
+      <p class="breath-instruction" id="breathInstruct">Press Start to begin your breathing session</p>
+      <div class="breath-ring-wrap">
+        <div class="breath-ring"></div>
+        <div class="breath-ring breath-ring-2"></div>
+        <div class="breath-ring breath-ring-3"></div>
+        <div class="breath-circle" id="breathCircle">
+          <div class="breath-label" id="breathLabel">🌬️</div>
+        </div>
+      </div>
+      <div class="breath-controls">
+        <button class="btn btn-warm" id="breathStartBtn">▶ Start Session</button>
+        <button class="btn btn-outline" id="breathResetBtn" style="display:none;">↺ Reset</button>
+      </div>
+      <p style="margin-top:20px;font-size:.8rem;color:var(--muted);">Inhale 4s · Hold 7s · Exhale 8s · Repeat 4 cycles</p>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════ TIPS LIBRARY ══════════════════════════ -->
+<section id="tips" class="section">
+  <div class="container">
+    <div class="section-header reveal">
+      <span class="tag">Wellness Library</span>
+      <h2>Evidence-Based <span class="warm-text">Tips</span></h2>
+      <p>Science-backed strategies for every emotional state. Filter by category to find what suits your mood.</p>
+    </div>
+
+    <div class="tips-filter" id="tipsFilter">
+      <button class="filter-pill active" data-cat="all">All Tips</button>
+      <button class="filter-pill" data-cat="mindful">🧘 Mindfulness</button>
+      <button class="filter-pill" data-cat="physical">🏃 Physical</button>
+      <button class="filter-pill" data-cat="social">🤝 Social</button>
+      <button class="filter-pill" data-cat="focus">🎯 Focus</button>
+      <button class="filter-pill" data-cat="sleep">😴 Sleep</button>
+    </div>
+
+    <div class="tips-grid" id="tipsGrid"></div>
+  </div>
+</section>
+
+<!-- ══════════════════════════ JOURNAL ══════════════════════════ -->
+<section id="journal" class="section" style="background:rgba(8,8,15,.3);">
+  <div class="container">
+    <div class="section-header reveal">
+      <span class="tag">Private Space</span>
+      <h2>Mood <span class="warm-text">Journal</span></h2>
+      <p>Write freely. Your entries are stored locally in your browser — never shared, never uploaded.</p>
+    </div>
+    <div class="journal-wrap">
+      <textarea class="journal-input" id="journalInput" placeholder="How are you feeling right now? Write freely — this is your private space…" rows="4"></textarea>
+      <div style="display:flex;gap:12px;">
+        <button class="btn btn-warm" id="saveJournalBtn">📝 Save Entry</button>
+        <button class="btn btn-outline btn-sm" id="clearJournalBtn">Clear All</button>
+      </div>
+      <div class="journal-entries" id="journalEntries">
+        <div class="journal-empty">Your private journal entries will appear here.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════ FEATURES ══════════════════════════ -->
+<section id="features" class="section">
+  <div class="container">
+    <div class="section-header reveal">
+      <span class="tag">What's Inside</span>
+      <h2>Everything You <span class="warm-text">Need</span></h2>
+      <p>A full emotional wellness toolkit, built into a single lightweight page.</p>
+    </div>
+    <div class="features-grid">
+      <div class="feat-card reveal">
+        <div class="feat-icon-wrap" style="background:rgba(245,158,11,.12);color:var(--amber);">🧠</div>
+        <h3>Multi-Signal Analysis</h3>
+        <p>Detects mood, stress, energy, and confidence simultaneously from natural language using 200+ keyword signals.</p>
+      </div>
+      <div class="feat-card reveal reveal-d1">
+        <div class="feat-icon-wrap" style="background:rgba(129,140,248,.12);color:var(--violet);">📊</div>
+        <h3>Mood History & Trends</h3>
+        <p>Every analysis is saved locally, building a timeline that reveals your emotional patterns over days and weeks.</p>
+      </div>
+      <div class="feat-card reveal reveal-d2">
+        <div class="feat-icon-wrap" style="background:rgba(45,212,191,.1);color:var(--teal);">🌬️</div>
+        <h3>Guided Breathing</h3>
+        <p>Built-in 4-7-8 breathing exercise with visual animation to help manage anxiety and stress in under 2 minutes.</p>
+      </div>
+      <div class="feat-card reveal">
+        <div class="feat-icon-wrap" style="background:rgba(251,113,133,.1);color:var(--coral);">📚</div>
+        <h3>Wellness Tips Library</h3>
+        <p>30+ evidence-based wellness strategies organized across mindfulness, physical, social, focus, and sleep categories.</p>
+      </div>
+      <div class="feat-card reveal reveal-d1">
+        <div class="feat-icon-wrap" style="background:rgba(74,222,128,.1);color:var(--green);">📔</div>
+        <h3>Private Journal</h3>
+        <p>A secure, localStorage-based mood journal. Write freely knowing your words never leave your device.</p>
+      </div>
+      <div class="feat-card reveal reveal-d2">
+        <div class="feat-icon-wrap" style="background:rgba(56,189,248,.1);color:var(--sky);">🔒</div>
+        <h3>100% Private</h3>
+        <p>Zero servers. Zero API keys. Zero cookies. All analysis, history, and journaling happen entirely in your browser.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════ ABOUT ══════════════════════════ -->
+<section id="about" class="section" style="background:rgba(8,8,15,.3);">
+  <div class="container">
+    <div class="about-grid">
+      <div class="about-img-card reveal">
+        <span class="about-icon-big">🪞</span>
+        <h3 style="font-size:1.4rem;margin-bottom:8px;">Built for your <span class="warm-text">wellbeing</span></h3>
+        <p style="color:var(--muted);font-size:.87rem;">MindMirror is a free, private wellness tool — no accounts, no tracking, no subscriptions.</p>
+        <div class="about-privacy">
+          <div class="priv-chip"><strong>🔒 No signup</strong><span>Use instantly</span></div>
+          <div class="priv-chip"><strong>📴 Offline</strong><span>Works anywhere</span></div>
+          <div class="priv-chip"><strong>🚫 No tracking</strong><span>Zero analytics</span></div>
+          <div class="priv-chip"><strong>💾 Local only</strong><span>Your data stays yours</span></div>
+        </div>
+      </div>
+      <div class="about-content reveal reveal-d1">
+        <span class="tag">Our Story</span>
+        <h2>About <span class="warm-text">MindMirror</span></h2>
+        <p>MindMirror was born from a simple insight: most people lack a quick, judgment-free space to check in with their emotions. Therapy is valuable but not always accessible. Social media is noisy. MindMirror is neither.</p>
+        <p>We built a tool that meets you exactly where you are — whether you're overwhelmed, joyful, confused, or just tired — and reflects your inner state back to you with clarity and compassion.</p>
+        <div class="about-vals">
+          <div class="aval">
+            <span class="aval-icon">🎯</span>
+            <div><h4>Precision without pretension</h4><p>Advanced keyword analysis that feels intuitive, not clinical.</p></div>
+          </div>
+          <div class="aval">
+            <span class="aval-icon">🌿</span>
+            <div><h4>Calm by design</h4><p>Every interaction is intentionally gentle and non-judgmental.</p></div>
+          </div>
+          <div class="aval">
+            <span class="aval-icon">🔑</span>
+            <div><h4>Radically private</h4><p>Your emotional data is yours. No exceptions, no fine print.</p></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════ FAQ ══════════════════════════ -->
+<section class="section">
+  <div class="container">
+    <div class="section-header reveal">
+      <span class="tag">Questions</span>
+      <h2>Frequently <span class="warm-text">Asked</span></h2>
+    </div>
+    <div class="faq-list">
+      <div class="faq-item">
+        <div class="faq-q">Is my data sent to any server?<span class="faq-icon">+</span></div>
+        <div class="faq-a">Absolutely not. All analysis, history, and journal entries are processed and stored entirely within your browser using localStorage. Nothing is transmitted anywhere.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q">Does MindMirror replace professional therapy?<span class="faq-icon">+</span></div>
+        <div class="faq-a">No, and it's not intended to. MindMirror is a self-reflection and wellness tool for everyday emotional check-ins. If you're experiencing serious mental health challenges, please seek professional support.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q">How accurate is the emotion analysis?<span class="faq-icon">+</span></div>
+        <div class="faq-a">The more detail you provide, the more accurate the reading. MindMirror uses a 200+ keyword signal library across multiple emotional dimensions. It's not infallible, but it's a meaningful starting point for self-reflection.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q">Can I use it offline?<span class="faq-icon">+</span></div>
+        <div class="faq-a">Yes! Once the page is loaded, MindMirror works fully offline. Save the HTML file to your device and open it anytime — no internet required.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q">What is the 4-7-8 breathing technique?<span class="faq-icon">+</span></div>
+        <div class="faq-a">Popularised by Dr. Andrew Weil, the 4-7-8 method involves inhaling for 4 seconds, holding for 7, and exhaling for 8. It activates the parasympathetic nervous system to reduce anxiety rapidly.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════ FOOTER ══════════════════════════ -->
+<footer class="footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <div class="nav-logo" style="text-decoration:none;"><span class="logo-dot"></span><span class="warm-text" style="font-family:'Playfair Display',serif;font-size:1.3rem;font-weight:800;">MindMirror</span></div>
+        <p>A private, browser-based AI emotion analyzer. Reflect. Understand. Grow.</p>
+        <div class="footer-socials">
+          <a href="#" class="soc-btn" title="GitHub">GH</a>
+          <a href="#" class="soc-btn" title="LinkedIn">LI</a>
+          <a href="#" class="soc-btn" title="Twitter">TW</a>
+        </div>
+      </div>
+      <div class="footer-col">
+        <h4>Sections</h4>
+        <ul>
+          <li><a href="#analyzer">Analyzer</a></li>
+          <li><a href="#history">Mood History</a></li>
+          <li><a href="#breathe">Breathing Tool</a></li>
+          <li><a href="#tips">Tips Library</a></li>
+          <li><a href="#journal">Journal</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Info</h4>
+        <ul>
+          <li><a href="#how-it-works">How It Works</a></li>
+          <li><a href="#features">Features</a></li>
+          <li><a href="#about">About</a></li>
+          <li><a href="#faq">FAQ</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>© 2026 MindMirror. All rights reserved. 100% private — no data leaves your browser.</p>
+      <p>Made with 💛 for emotional well-being</p>
+    </div>
+  </div>
+</footer>
+
+<button class="btt" id="btt" title="Back to top">↑</button>
+
+<!-- ══════════════════════════ JAVASCRIPT ══════════════════════════ -->
+<script>
+'use strict';
+
+/* ── UTILS ── */
+const $ = id => document.getElementById(id);
+const $$ = sel => document.querySelectorAll(sel);
+
+/* ══════════════════════════════════════════
+   ANALYSIS ENGINE — 200+ keyword signals
+══════════════════════════════════════════ */
+const ENGINE = {
+  moods: {
+    happy: {
+      emoji:'😊', color:'#f59e0b', barColor:'#f59e0b',
+      words:['happy','joyful','excited','wonderful','amazing','great','fantastic','awesome','glad','cheerful','elated','thrilled','overjoyed','delighted','euphoric','ecstatic','blissful','content','pleased','satisfied','grateful','love','smile','laugh','positive','light','bright','good','blessed','lucky','fortunate','optimistic','hopeful','radiant','uplifted','pumped'],
+    },
+    excited: {
+      emoji:'🤩', color:'#fb923c', barColor:'#fb923c',
+      words:['excited','thrilled','pumped','hyped','eager','enthusiastic','energized','motivated','fired up','can\'t wait','looking forward','anticipate','exhilarated','electrified','buzzing','stoked','ready','adventure','opportunity','new','fresh'],
+    },
+    calm: {
+      emoji:'😌', color:'#818cf8', barColor:'#818cf8',
+      words:['calm','peaceful','serene','relaxed','tranquil','at ease','mindful','centered','grounded','balanced','still','quiet','gentle','soft','soothing','slow','rested','chill','mellow','steady','secure','safe'],
+    },
+    grateful: {
+      emoji:'🙏', color:'#4ade80', barColor:'#4ade80',
+      words:['grateful','thankful','appreciate','blessed','fortunate','lucky','abundance','gift','cherish','value','owe','recognition','tribute','honor','privilege','grace','wonder','awe','humbled'],
+    },
+    sad: {
+      emoji:'😔', color:'#94a3b8', barColor:'#94a3b8',
+      words:['sad','depressed','down','unhappy','miserable','sorrowful','heartbroken','grief','crying','tears','lonely','isolated','alone','empty','hollow','hopeless','lost','broken','hurt','pain','suffering','despair','melancholy','gloomy','blue','low','worthless','regret','miss','nostalgia','disappointed'],
+    },
+    anxious: {
+      emoji:'😟', color:'#fb7185', barColor:'#fb7185',
+      words:['anxious','worried','nervous','scared','fear','panic','dread','terror','phobia','tension','stress','pressure','overwhelmed','uneasy','restless','troubled','apprehensive','on edge','fidgety','shaky','insecure','doubt','uncertain','hesitant','paranoid','spiraling','racing thoughts','can\'t sleep','what if','nightmare'],
+    },
+    angry: {
+      emoji:'😠', color:'#f43f5e', barColor:'#f43f5e',
+      words:['angry','mad','furious','rage','livid','irate','outraged','annoyed','irritated','frustrated','resentful','bitter','hatred','hate','despise','infuriated','seething','hostile','aggressive','explode','snap','enraged','boiling','vexed','pissed','temper'],
+    },
+    tired: {
+      emoji:'😴', color:'#2dd4bf', barColor:'#2dd4bf',
+      words:['tired','exhausted','drained','fatigued','sleepy','drowsy','burnt out','burnout','worn out','no energy','dead','flat','sluggish','heavy','lethargic','unmotivated','can\'t focus','foggy','numb','depleted','wrecked','overworked','weak'],
+    },
+    confused: {
+      emoji:'😕', color:'#a78bfa', barColor:'#a78bfa',
+      words:['confused','lost','uncertain','unsure','don\'t know','not sure','mixed up','puzzled','perplexed','baffled','overwhelmed','unclear','vague','fuzzy','torn','indecisive','conflicted','complicated','complex','hard to understand'],
+    },
+    neutral: {
+      emoji:'😐', color:'#64748b', barColor:'#64748b',
+      words:['okay','fine','alright','so-so','meh','average','normal','standard','routine','usual','ordinary','nothing special','just','regular','acceptable'],
+    },
+  },
+
+  stress: {
+    high:   {label:'High 🔴',   color:'#f43f5e', pct:88, words:['overwhelmed','burnout','burnt out','stress','pressure','deadlines','too much','crushing','can\'t cope','breaking point','not sleeping','anxiety','panic','chaos','disaster','crisis','emergency','falling apart','drowning']},
+    medium: {label:'Medium 🟡', color:'#f59e0b', pct:52, words:['busy','rushed','hectic','demanding','challenging','a lot','full plate','tight','hard','difficult','a bit much','tension','juggling','balancing']},
+    low:    {label:'Low 🟢',    color:'#4ade80', pct:18, words:['chill','relaxed','calm','peaceful','easy','slow','quiet','fine','good','comfortable','free','light','flowing','smooth','no worries']},
+  },
+
+  energy: {
+    high:     {label:'High ⚡',     color:'#fb923c', pct:90, words:['energized','pumped','active','vibrant','alive','ready','fired up','go go','motivated','unstoppable','powerful','strong','raring','bouncing','can\'t stop','hyper','electric','dynamic']},
+    moderate: {label:'Moderate 🔋', color:'#f59e0b', pct:55, words:['awake','okay','decent','managed','holding up','getting through','steady','balanced','some energy','alright']},
+    low:      {label:'Low 🪫',      color:'#818cf8', pct:20, words:['tired','sleepy','drained','fatigued','exhausted','no energy','weak','slow','sluggish','lethargic','heavy','unmotivated','barely','dragging']},
+  },
+
+  confidence: {
+    high:   {label:'High 💪',   color:'#4ade80', pct:85, words:['confident','sure','certain','believe in myself','capable','strong','ready','can do','will','achieve','succeed','proud','accomplished','skilled','talented','trust myself','determined','focused','clear','know what I\'m doing']},
+    medium: {label:'Medium 🤔', color:'#f59e0b', pct:55, words:['trying','hope','maybe','think so','not sure','learning','improving','getting better','working on','figuring out']},
+    low:    {label:'Low 😬',    color:'#fb7185', pct:18, words:['unsure','doubt','can\'t','won\'t','impossible','fail','afraid','scared','not good enough','insecure','weak','lost','helpless','stuck','no idea','don\'t know how','overwhelmed']},
+  },
+};
+
+const RESPONSES = {
+  happy: {
+    insight: "Your emotional state is radiating positivity and warmth! This high-energy, positive state is scientifically linked to enhanced creativity, better decision-making, and increased social connection. Harness this energy purposefully — it's a rare and valuable state.",
+    quote: '"Happiness is not something ready-made. It comes from your own actions." — Dalai Lama',
+    actions: [
+      {label:'🎨 Create something',cls:'act-chip-warm'},
+      {label:'📞 Call a loved one',cls:'act-chip-cool'},
+      {label:'📝 Document this feeling',cls:'act-chip-violet'},
+    ]
+  },
+  excited: {
+    insight: "Exciting energy is surging through you! Excitement is a high-arousal positive state that primes your brain for bold action and new experiences. This is your window to tackle the things you've been putting off or to step into something new.",
+    quote: '"Life is either a daring adventure or nothing at all." — Helen Keller',
+    actions: [
+      {label:'🚀 Take bold action',cls:'act-chip-warm'},
+      {label:'🗒 Write down your ideas',cls:'act-chip-cool'},
+      {label:'🏃 Channel it physically',cls:'act-chip-violet'},
+    ]
+  },
+  calm: {
+    insight: "A wonderful state of inner equilibrium. Calm is not passive — it's the foundation from which clear thinking and meaningful decisions emerge. Research shows that a calm mind has significantly better emotional regulation and problem-solving ability.",
+    quote: '"Calm mind brings inner strength and self-confidence." — Dalai Lama',
+    actions: [
+      {label:'🧘 Deepen with meditation',cls:'act-chip-cool'},
+      {label:'📖 Read something meaningful',cls:'act-chip-warm'},
+      {label:'🌿 Spend time in nature',cls:'act-chip-violet'},
+    ]
+  },
+  grateful: {
+    insight: "Gratitude is one of the most powerful positive emotions — neuroscience shows it activates the brain's reward pathways and builds long-term wellbeing. The fact that you're feeling grateful is itself something to be grateful for.",
+    quote: '"Gratitude turns what we have into enough." — Aesop',
+    actions: [
+      {label:'✍️ Write 3 specific thanks',cls:'act-chip-warm'},
+      {label:'💌 Express it to someone',cls:'act-chip-cool'},
+      {label:'🌟 Savour this moment',cls:'act-chip-violet'},
+    ]
+  },
+  sad: {
+    insight: "Sadness is a valid, important human emotion — it signals that something meaningful has been affected. Be gentle with yourself right now. Suppressing sadness often intensifies it; allowing it to move through you is the healthiest path forward.",
+    quote: '"Even the darkest night will end and the sun will rise." — Victor Hugo',
+    actions: [
+      {label:'💙 Be kind to yourself',cls:'act-chip-violet'},
+      {label:'🎵 Try calming music',cls:'act-chip-cool'},
+      {label:'📔 Write it in your journal',cls:'act-chip-warm'},
+    ]
+  },
+  anxious: {
+    insight: "Anxiety is your nervous system's protective alarm — but it can misfire. The good news: anxiety is highly responsive to breathing techniques, grounding exercises, and cognitive reframing. You have more control over this feeling than it seems right now.",
+    quote: '"You don\'t have to control your thoughts; you just have to stop letting them control you." — Dan Millman',
+    actions: [
+      {label:'🌬️ Try 4-7-8 breathing',cls:'act-chip-cool'},
+      {label:'🌍 5-4-3-2-1 grounding',cls:'act-chip-warm'},
+      {label:'🚶 Take a short walk',cls:'act-chip-violet'},
+    ]
+  },
+  angry: {
+    insight: "Anger is a signal that a boundary has been crossed or a need is unmet. It's not inherently destructive — but it needs a healthy outlet. Physical movement is one of the fastest ways to metabolize adrenaline and shift your state.",
+    quote: '"For every minute you are angry, you lose sixty seconds of happiness." — Ralph Waldo Emerson',
+    actions: [
+      {label:'🏃 Move your body now',cls:'act-chip-warm'},
+      {label:'✍️ Write it out raw',cls:'act-chip-violet'},
+      {label:'⏸️ Pause before responding',cls:'act-chip-cool'},
+    ]
+  },
+  tired: {
+    insight: "Your body and mind are sending a clear message: they need rest and recovery. Chronic fatigue impairs judgment, emotional regulation, and creativity. Prioritizing rest isn't laziness — it's essential maintenance for a high-performing life.",
+    quote: '"Almost everything will work again if you unplug it for a few minutes — including you." — Anne Lamott',
+    actions: [
+      {label:'😴 Prioritise sleep tonight',cls:'act-chip-cool'},
+      {label:'💧 Hydrate right now',cls:'act-chip-warm'},
+      {label:'🧘 5-min body scan',cls:'act-chip-violet'},
+    ]
+  },
+  confused: {
+    insight: "Confusion is the gateway to learning — it means you're encountering the edge of your current understanding. Instead of resisting it, try getting curious about it. Journaling or talking it through out loud often reveals surprising clarity.",
+    quote: '"Confusion is the welcome mat at the door of creativity." — Michael J. Gelb',
+    actions: [
+      {label:'📝 Journal to clarify',cls:'act-chip-warm'},
+      {label:'🗣️ Talk it through',cls:'act-chip-cool'},
+      {label:'🌬️ Clear your head first',cls:'act-chip-violet'},
+    ]
+  },
+  neutral: {
+    insight: "A neutral state is underrated. It's a blank canvas — the absence of strong negative emotion combined with mental clarity is actually an ideal starting point for focused, intentional work or meaningful reflection.",
+    quote: '"Peace is the result of retraining your mind to process life as it is." — Wayne Dyer',
+    actions: [
+      {label:'🎯 Set an intention',cls:'act-chip-warm'},
+      {label:'🌿 Do one mindful thing',cls:'act-chip-cool'},
+      {label:'📖 Learn something new',cls:'act-chip-violet'},
+    ]
+  },
+};
+
+/* ── Helper: find best match ── */
+function findBest(text, category) {
+  let best = null, max = 0;
+  for (const [key, data] of Object.entries(category)) {
+    const matches = data.words.filter(w => text.includes(w)).length;
+    if (matches > max) { max = matches; best = key; }
+  }
+  return best;
+}
+
+function getMoodHint() {
+  const selected = document.querySelector('.mood-btn.selected');
+  return selected ? selected.dataset.mood : null;
+}
+
+/* ── Main analyze function ── */
+function analyze() {
+  const raw = $('mainInput').value.trim();
+  const hint = getMoodHint();
+
+  if (!raw && !hint) {
+    $('mainInput').style.borderColor = 'rgba(244,63,94,.5)';
+    setTimeout(() => $('mainInput').style.borderColor = '', 1500);
+    return;
+  }
+
+  const text = raw.toLowerCase();
+  const intensity = parseInt($('intensitySlider').value);
+
+  $('analyzeBtn').disabled = true;
+  $('loader').style.display = 'flex';
+  $('resultsArea').style.display = 'none';
+
+  setTimeout(() => {
+    // Determine mood
+    let mood = findBest(text, ENGINE.moods) || hint || 'neutral';
+    // Hint can tiebreak
+    if (hint && mood === 'neutral') mood = hint;
+
+    const stress   = findBest(text, ENGINE.stress) || (intensity >= 8 ? 'high' : intensity >= 5 ? 'medium' : 'low');
+    const energy   = findBest(text, ENGINE.energy) || 'moderate';
+    const conf     = findBest(text, ENGINE.confidence) || 'medium';
+
+    const moodData   = ENGINE.moods[mood] || ENGINE.moods.neutral;
+    const stressData = ENGINE.stress[stress];
+    const energyData = ENGINE.energy[energy];
+    const confData   = ENGINE.confidence[conf];
+    const resp       = RESPONSES[mood] || RESPONSES.neutral;
+
+    // Update metric cards
+    $('r-mood').textContent     = moodData.emoji + ' ' + capitalize(mood);
+    $('r-stress').textContent   = stressData.label;
+    $('r-energy').textContent   = energyData.label;
+    $('r-conf').textContent     = confData.label;
+
+    animateBar('r-mood-bar',   75, moodData.barColor);
+    animateBar('r-stress-bar', stressData.pct, stressData.color);
+    animateBar('r-energy-bar', energyData.pct, energyData.color);
+    animateBar('r-conf-bar',   confData.pct,   confData.color);
+
+    $('insightText').textContent = resp.insight;
+    $('quoteText').textContent   = resp.quote;
+
+    // Actions
+    const actRow = $('actionsRow');
+    actRow.innerHTML = resp.actions.map(a =>
+      `<span class="act-chip ${a.cls}">${a.label}</span>`
+    ).join('');
+
+    // Show breathing suggestion if stressed or anxious
+    $('breatheSuggestion').style.display = (stress === 'high' || mood === 'anxious') ? 'flex' : 'none';
+
+    // Save to history
+    saveHistory({ mood, emoji: moodData.emoji, stress, energy, preview: raw.slice(0,80), ts: Date.now() });
+    renderHistory();
+
+    $('loader').style.display  = 'none';
+    $('resultsArea').style.display = 'block';
+    $('analyzeBtn').disabled = false;
+
+    setTimeout(() => $('resultsArea').scrollIntoView({ behavior:'smooth', block:'start' }), 100);
+  }, 1400);
+}
+
+function animateBar(id, pct, color) {
+  const el = $(id);
+  if (!el) return;
+  el.style.background = color;
+  el.style.width = '0%';
+  setTimeout(() => el.style.width = pct + '%', 50);
+}
+
+/* ── Navbar ── */
+window.addEventListener('scroll', () => {
+  document.getElementById('navbar').classList.toggle('scrolled', scrollY > 60);
+  $('btt').classList.toggle('visible', scrollY > 400);
+  highlightNav();
+});
+
+function highlightNav() {
+  $$('section[id]').forEach(sec => {
+    const link = document.querySelector(`.nav-links a[href="#${sec.id}"]`);
+    if (!link) return;
+    const top = sec.offsetTop - 100;
+    link.classList.toggle('active', scrollY >= top && scrollY < top + sec.offsetHeight);
+  });
+}
+
+$('hamburger').addEventListener('click', () => {
+  $('hamburger').classList.toggle('open');
+  $('navLinks').classList.toggle('open');
+});
+$$('.nav-links a').forEach(a => a.addEventListener('click', () => {
+  $('hamburger').classList.remove('open');
+  $('navLinks').classList.remove('open');
+}));
+
+$('btt').addEventListener('click', () => window.scrollTo({top:0,behavior:'smooth'}));
+
+/* ── Mood picker ── */
+$$('.mood-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    $$('.mood-btn').forEach(b => b.classList.remove('selected'));
+    btn.classList.add('selected');
+  });
+});
+
+/* ── Char counter ── */
+$('mainInput').addEventListener('input', () => {
+  $('charNum').textContent = $('mainInput').value.length;
+});
+
+/* ── Intensity slider ── */
+$('intensitySlider').addEventListener('input', () => {
+  $('intensityVal').textContent = $('intensitySlider').value;
+});
+
+/* ── Analyze & Clear buttons ── */
+$('analyzeBtn').addEventListener('click', analyze);
+$('clearBtn').addEventListener('click', () => {
+  $('mainInput').value = '';
+  $('charNum').textContent = '0';
+  $$('.mood-btn').forEach(b => b.classList.remove('selected'));
+  $('intensitySlider').value = 5;
+  $('intensityVal').textContent = '5';
+  $('resultsArea').style.display = 'none';
+});
+
+/* ── Keyboard shortcut: Ctrl/Cmd+Enter to analyze ── */
+$('mainInput').addEventListener('keydown', e => {
+  if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') analyze();
+});
+
+/* ══════════════════════════════════════════
+   MOOD HISTORY
+══════════════════════════════════════════ */
+const HIST_KEY = 'mm_history_v2';
+
+function getHistory() {
+  try { return JSON.parse(localStorage.getItem(HIST_KEY)) || []; } catch { return []; }
+}
+
+function saveHistory(entry) {
+  const hist = getHistory();
+  hist.unshift(entry);
+  if (hist.length > 20) hist.length = 20;
+  localStorage.setItem(HIST_KEY, JSON.stringify(hist));
+}
+
+function renderHistory() {
+  const hist = getHistory();
+  const grid = $('historyGrid');
+  const trend = $('trendRow');
+
+  if (!hist.length) {
+    grid.innerHTML = '<div class="hist-empty"><span>🪞</span>Your emotion history will appear here after your first analysis.</div>';
+    trend.innerHTML = '<div style="display:flex;align-items:center;justify-content:center;width:100%;color:var(--muted);font-size:.85rem;">No data yet. Run your first analysis above ↑</div>';
+    return;
+  }
+
+  grid.innerHTML = hist.map(h => `
+    <div class="hist-item">
+      <div class="hist-emoji">${h.emoji || '😐'}</div>
+      <div class="hist-info">
+        <div class="hist-mood">${capitalize(h.mood)}</div>
+        <div class="hist-preview">${h.preview || '—'}</div>
+      </div>
+      <div class="hist-meta">
+        <div class="hist-time">${fmtTime(h.ts)}</div>
+        <div class="hist-stress" style="color:${ENGINE.stress[h.stress]?.color||'#888'}">${capitalize(h.stress||'?')} stress</div>
+      </div>
+    </div>`).join('');
+
+  // Trend chart
+  const recent = hist.slice(0, 10).reverse();
+  const colors = { happy:'#f59e0b', excited:'#fb923c', calm:'#818cf8', grateful:'#4ade80', sad:'#94a3b8', anxious:'#fb7185', angry:'#f43f5e', tired:'#2dd4bf', confused:'#a78bfa', neutral:'#64748b' };
+  const heights = { happy:80, excited:75, calm:65, grateful:70, sad:25, anxious:35, angry:30, tired:20, confused:45, neutral:50 };
+
+  trend.innerHTML = recent.map(h => {
+    const hPct = heights[h.mood] || 50;
+    return `<div class="trend-bar" style="height:${hPct}%;background:${colors[h.mood]||'#888'};border-radius:4px 4px 0 0;" data-mood="${h.emoji}" title="${capitalize(h.mood)} — ${fmtTime(h.ts)}"></div>`;
+  }).join('');
+}
+
+$('clearHistBtn').addEventListener('click', () => {
+  localStorage.removeItem(HIST_KEY);
+  renderHistory();
+});
+
+function fmtTime(ts) {
+  if (!ts) return '—';
+  const d = new Date(ts);
+  return d.toLocaleDateString() + ' ' + d.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+}
+
+/* ══════════════════════════════════════════
+   BREATHING TOOL — 4-7-8 Method
+══════════════════════════════════════════ */
+let breathInterval = null, breathPhase = 0, breathCycle = 0, breathTimer = 0;
+const PHASES = [
+  { name:'Inhale…', cls:'inhale', duration:4 },
+  { name:'Hold…',   cls:'hold',   duration:7 },
+  { name:'Exhale…', cls:'exhale', duration:8 },
+];
+
+$('breathStartBtn').addEventListener('click', startBreath);
+$('breathResetBtn').addEventListener('click', resetBreath);
+
+function startBreath() {
+  $('breathStartBtn').style.display = 'none';
+  $('breathResetBtn').style.display = 'inline-flex';
+  breathPhase = 0; breathCycle = 0; breathTimer = 0;
+  runBreathPhase();
+}
+
+function runBreathPhase() {
+  if (breathCycle >= 4) { endBreath(); return; }
+  const p = PHASES[breathPhase];
+  const circle = $('breathCircle');
+  const label  = $('breathLabel');
+  const instr  = $('breathInstruct');
+
+  circle.className = 'breath-circle ' + p.cls;
+  label.textContent = p.name;
+  instr.textContent = `Cycle ${breathCycle + 1}/4 — ${p.name}`;
+
+  let elapsed = 0;
+  clearInterval(breathInterval);
+  breathInterval = setInterval(() => {
+    elapsed++;
+    if (elapsed >= p.duration) {
+      clearInterval(breathInterval);
+      breathPhase++;
+      if (breathPhase >= PHASES.length) { breathPhase = 0; breathCycle++; }
+      runBreathPhase();
+    }
+  }, 1000);
+}
+
+function endBreath() {
+  clearInterval(breathInterval);
+  $('breathCircle').className = 'breath-circle';
+  $('breathLabel').textContent = '✅';
+  $('breathInstruct').textContent = 'Session complete! You should feel calmer now.';
+  $('breathResetBtn').textContent = '↺ Try Again';
+}
+
+function resetBreath() {
+  clearInterval(breathInterval);
+  $('breathCircle').className = 'breath-circle';
+  $('breathLabel').textContent = '🌬️';
+  $('breathInstruct').textContent = 'Press Start to begin your breathing session';
+  $('breathStartBtn').style.display = 'inline-flex';
+  $('breathResetBtn').style.display = 'none';
+  $('breathResetBtn').textContent = '↺ Reset';
+}
+
+/* ══════════════════════════════════════════
+   TIPS LIBRARY
+══════════════════════════════════════════ */
+const TIPS = [
+  { cat:'mindful', icon:'🧘', title:'Body Scan Meditation', text:'Lie down and slowly scan from toes to head, releasing tension in each area. 10 minutes reduces cortisol by up to 14%.' },
+  { cat:'mindful', icon:'🌬️', title:'4-7-8 Breathing', text:'Inhale 4s, hold 7s, exhale 8s. Activates the parasympathetic nervous system within 2 minutes. One of the fastest anxiety reducers.' },
+  { cat:'mindful', icon:'🍃', title:'Mindful Observation', text:'Pick any object. Spend 2 minutes examining it with full curiosity. This "flow micro-state" instantly quiets rumination.' },
+  { cat:'mindful', icon:'📿', title:'Gratitude Scan', text:'Name 3 specific things you\'re grateful for right now — not general, but specific. Research shows this rewires your baseline happiness level.' },
+  { cat:'physical', icon:'🚶', title:'10-Minute Walk', text:'A brisk 10-minute walk increases BDNF (brain-derived neurotrophic factor), improving mood and focus within 20 minutes.' },
+  { cat:'physical', icon:'💪', title:'Power Posing', text:'Stand in a "superhero" posture for 2 minutes. Studies suggest this can boost testosterone and reduce cortisol before stressful events.' },
+  { cat:'physical', icon:'🌊', title:'Cold Water Splash', text:'Splash cold water on your face and wrists. Activates the dive reflex, slowing heart rate and inducing calm almost immediately.' },
+  { cat:'physical', icon:'🧗', title:'Progressive Muscle Relaxation', text:'Tense each muscle group for 5 seconds then release. Works from feet up to face. Scientifically proven for anxiety and insomnia.' },
+  { cat:'physical', icon:'💃', title:'Dance It Out', text:'3 minutes of dancing to a song you love triggers dopamine and endorphins simultaneously — nature\'s fastest mood elevator.' },
+  { cat:'social', icon:'📞', title:'Call Someone', text:'A 5-minute call with someone you care about spikes oxytocin and reduces loneliness markers in the blood within 10 minutes.' },
+  { cat:'social', icon:'💌', title:'Send One Message', text:'Send a genuine, specific compliment to someone in your life. Giving kindness activates the same reward circuits as receiving it.' },
+  { cat:'social', icon:'🤝', title:'Ask for Help', text:'Vulnerability builds connection. Asking for help is not weakness — it\'s one of the strongest social bonding mechanisms we have.' },
+  { cat:'social', icon:'🌍', title:'Random Act of Kindness', text:'Hold a door, buy someone a coffee. Research shows performing kindness has a stronger effect on your own wellbeing than receiving it.' },
+  { cat:'focus', icon:'🍅', title:'Pomodoro Reset', text:'25 minutes of focused work + 5 minute break. Used by millions to overcome procrastination and mental fog caused by task-switching.' },
+  { cat:'focus', icon:'📵', title:'Digital Detox Hour', text:'One hour without notifications reduces anxiety and improves concentration. Your brain needs extended quiet to reach deep focus states.' },
+  { cat:'focus', icon:'✍️', title:'Brain Dump', text:'Write everything on your mind in 5 minutes — unfiltered. Externalizing thoughts frees working memory and reduces mental load immediately.' },
+  { cat:'focus', icon:'🎯', title:'MIT (Most Important Task)', text:'Identify the one task that would make today successful. Do it first. Everything else is secondary.' },
+  { cat:'focus', icon:'🔇', title:'Single-Tasking', text:'Multitasking drops IQ by 15 points (similar to missing a night\'s sleep). Do one thing fully before moving to the next.' },
+  { cat:'sleep', icon:'🌙', title:'Wind-Down Ritual', text:'30 minutes before bed: dim lights, no screens, same sequence nightly. Conditions your brain to recognize sleep is coming.' },
+  { cat:'sleep', icon:'🌡️', title:'Cool Your Room', text:'The ideal sleep temperature is 65-68°F (18-20°C). A cool environment triggers the body temperature drop that initiates deep sleep.' },
+  { cat:'sleep', icon:'📓', title:'Worry Journaling', text:'Write your worries on paper before bed and close the notebook. Your brain treats this as "filing" the thought away, reducing nighttime rumination.' },
+  { cat:'sleep', icon:'☕', title:'Caffeine Curfew', text:'Stop caffeine by 2pm. Caffeine has a 6-hour half-life — your 4pm coffee is still 50% active at 10pm, wrecking your sleep quality.' },
+  { cat:'sleep', icon:'🌅', title:'Morning Light Exposure', text:'10 minutes of sunlight within 30 minutes of waking sets your circadian rhythm and dramatically improves sleep quality that night.' },
+];
+
+function renderTips(cat = 'all') {
+  const grid = $('tipsGrid');
+  const filtered = cat === 'all' ? TIPS : TIPS.filter(t => t.cat === cat);
+  const catClass = { mindful:'tip-cat-mindful', physical:'tip-cat-physical', social:'tip-cat-social', focus:'tip-cat-focus', sleep:'tip-cat-sleep' };
+  grid.innerHTML = filtered.map(t => `
+    <div class="tip-card">
+      <div class="tip-cat ${catClass[t.cat]}">${t.cat}</div>
+      <span class="tip-icon">${t.icon}</span>
+      <h4>${t.title}</h4>
+      <p>${t.text}</p>
+      <div class="tip-card-accent"></div>
+    </div>`).join('');
+}
+
+$$('.filter-pill').forEach(pill => {
+  pill.addEventListener('click', () => {
+    $$('.filter-pill').forEach(p => p.classList.remove('active'));
+    pill.classList.add('active');
+    renderTips(pill.dataset.cat);
+  });
+});
+
+/* ══════════════════════════════════════════
+   JOURNAL
+══════════════════════════════════════════ */
+const JOUR_KEY = 'mm_journal_v2';
+
+function getJournal() {
+  try { return JSON.parse(localStorage.getItem(JOUR_KEY)) || []; } catch { return []; }
+}
+
+function renderJournal() {
+  const entries = getJournal();
+  const el = $('journalEntries');
+  if (!entries.length) {
+    el.innerHTML = '<div class="journal-empty">Your private journal entries will appear here.</div>';
+    return;
+  }
+  el.innerHTML = entries.map((e, i) => `
+    <div class="journal-entry">
+      <div class="je-emoji">📔</div>
+      <div class="je-body">
+        <div class="je-text">${e.text}</div>
+        <div class="je-time">${fmtTime(e.ts)}</div>
+      </div>
+      <button class="je-del" onclick="deleteJournal(${i})" title="Delete">🗑</button>
+    </div>`).join('');
+}
+
+function deleteJournal(i) {
+  const entries = getJournal();
+  entries.splice(i, 1);
+  localStorage.setItem(JOUR_KEY, JSON.stringify(entries));
+  renderJournal();
+}
+
+$('saveJournalBtn').addEventListener('click', () => {
+  const text = $('journalInput').value.trim();
+  if (!text) return;
+  const entries = getJournal();
+  entries.unshift({ text, ts: Date.now() });
+  localStorage.setItem(JOUR_KEY, JSON.stringify(entries));
+  $('journalInput').value = '';
+  renderJournal();
+});
+
+$('clearJournalBtn').addEventListener('click', () => {
+  if (confirm('Clear all journal entries? This cannot be undone.')) {
+    localStorage.removeItem(JOUR_KEY);
+    renderJournal();
+  }
+});
+
+/* ══════════════════════════════════════════
+   FAQ ACCORDION
+══════════════════════════════════════════ */
+$$('.faq-q').forEach(q => {
+  q.addEventListener('click', () => {
+    const item = q.closest('.faq-item');
+    $$('.faq-item').forEach(i => { if (i !== item) i.classList.remove('open'); });
+    item.classList.toggle('open');
+  });
+});
+
+/* ══════════════════════════════════════════
+   SCROLL REVEAL
+══════════════════════════════════════════ */
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('show'); observer.unobserve(e.target); } });
+}, { threshold: 0.1, rootMargin:'0px 0px -40px 0px' });
+$$('.reveal').forEach(el => observer.observe(el));
+
+/* ── Helpers ── */
+function capitalize(str) { return str ? str.charAt(0).toUpperCase() + str.slice(1) : ''; }
+
+/* ── Init ── */
+renderTips();
+renderHistory();
+renderJournal();
+</script>
+</body>
+</html>
